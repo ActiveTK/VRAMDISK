@@ -1,5 +1,7 @@
 # VRAMDISK: Create VRAM disk on Windows
 
+English | [日本語](README.md)
+
 VRAMDISK is an app that mounts your GPU's VRAM as a Windows drive through its own file system.
 
 <img width="928" height="472" alt="image" src="https://github.com/user-attachments/assets/42a44f7e-3a8c-4ab4-a85b-dad7a1769782" />
@@ -44,6 +46,16 @@ Installing the nvCOMP runtime DLL lets you compress files on the GPU (the "Compr
 Download the compatible nvCOMP 5.3.0 Windows x64 package here:
 
 https://developer.nvidia.com/nvcomp-5-3-0-download-archive?target_os=Windows&target_arch=x86_64&target_version=11&target_type=exe_local
+
+## (Experimental) GPU pagefile
+
+The "GPU pagefile" tab in the GUI creates a WinSpd disk in VRAM, initializes it as M:, and adds a Windows pagefile on it. It requires:
+
+- [WinSpd](https://github.com/winfsp/winspd/releases) installed
+- `swapadd.exe` or `swapadd64.exe` from [LTRData](https://ltr-data.se/opencode.html) placed beside `vramdisk.exe`, in `C:\ProgramData`, or on PATH
+- `vramdisk.exe` running as administrator
+
+Windows paging through WinSpd has not been validated, so always keep the pagefile on C:. The added pagefile and the M: disk remain until Windows shuts down or restarts. See the [WinSpd / VRAM pagefile audit](docs/WINSPD_PAGING_AUDIT.md) for details.
 
 ## Installation errors
 

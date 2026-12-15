@@ -1,5 +1,7 @@
 # VRAMDISK: Create VRAM disk on Windows
 
+[English](README.en.md) | 日本語
+
 VRAMDISKは、GPUのVRAMを独自のファイルシステム経由でWindowsにマウントできるアプリです。
 
 <img width="928" height="472" alt="image" src="https://github.com/user-attachments/assets/42a44f7e-3a8c-4ab4-a85b-dad7a1769782" />
@@ -44,6 +46,16 @@ nvCOMPのランタイムDLLを導入すると、GPU上でファイルを圧縮�
 nvCOMPは以下から入手できます。
 
 [nvCOMP 5.3.0 Windows x64](https://developer.nvidia.com/nvcomp-5-3-0-download-archive?target_os=Windows&target_arch=x86_64&target_version=11&target_type=exe_local)
+
+## （実験的機能）GPU ページファイル
+
+GUI の「GPU ページファイル」タブでは、VRAM 上に WinSpd のディスクを作って M: に初期化し、そこへ Windows のページファイルを追加できます。使うには次の準備が要ります。
+
+- [WinSpd](https://github.com/winfsp/winspd/releases) を導入する
+- [LTRData](https://ltr-data.se/opencode.html) の `swapadd.exe` または `swapadd64.exe` を、`vramdisk.exe` と同じフォルダ、`C:\ProgramData`、PATH のどれかに置く
+- `vramdisk.exe` を管理者として起動する
+
+WinSpd を通した Windows のページングの安全性は検証されていないため、C: のページファイルは必ず残してください。追加したページファイルと M: のディスクは、Windows をシャットダウンまたは再起動するまで残ります。詳しくは [WinSpd / VRAM pagefile audit](docs/WINSPD_PAGING_AUDIT.md) を参照してください。
 
 ## 導入時のエラーについて
 
