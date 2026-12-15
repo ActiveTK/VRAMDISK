@@ -413,8 +413,7 @@ fn normalize_key(path: &str) -> std::borrow::Cow<'_, str> {
 /// Final path component in original case.
 pub fn display_name(path: &str) -> String {
     path.split(['\\', '/'])
-        .filter(|c| !c.is_empty())
-        .next_back()
+        .rfind(|c| !c.is_empty())
         .unwrap_or("")
         .to_string()
 }

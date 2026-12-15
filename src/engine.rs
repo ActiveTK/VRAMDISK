@@ -2116,7 +2116,7 @@ impl StorageEngine {
         }
 
         let digests = cuda(self.api_kernel()?.finish_many(alg, nfiles))?;
-        for (idx, digest) in batch_indices.into_iter().zip(digests.into_iter()) {
+        for (idx, digest) in batch_indices.into_iter().zip(digests) {
             out[idx] = digest;
         }
         Ok(out)
@@ -2150,7 +2150,7 @@ impl StorageEngine {
 
         if !gpu_paths.is_empty() {
             let digests = self.hash_files_gpu_many(&gpu_paths, alg)?;
-            for (idx, digest) in gpu_indices.into_iter().zip(digests.into_iter()) {
+            for (idx, digest) in gpu_indices.into_iter().zip(digests) {
                 out[idx] = digest;
             }
         }
@@ -2336,7 +2336,7 @@ impl StorageEngine {
         let mut prev_chunk = first_chunk;
         while run < remaining {
             let next_pos = pos + run as u64;
-            if next_pos % CHUNK_SIZE != 0 {
+            if !next_pos.is_multiple_of(CHUNK_SIZE) {
                 break;
             }
             let next_lc = (next_pos / CHUNK_SIZE) as usize;
@@ -2702,7 +2702,7 @@ impl StorageEngine {
         self.ensure_logical_len(dst_path, dst_end)?;
         let mut done = 0u64;
         while done < n
-            && ((src_offset + done) % CHUNK_SIZE != 0 || (dst_offset + done) % CHUNK_SIZE != 0)
+            && (!(src_offset + done).is_multiple_of(CHUNK_SIZE) || !(dst_offset + done).is_multiple_of(CHUNK_SIZE))
         {
             let src_next = CHUNK_SIZE - ((src_offset + done) % CHUNK_SIZE);
             let dst_next = CHUNK_SIZE - ((dst_offset + done) % CHUNK_SIZE);
@@ -2905,7 +2905,7 @@ impl StorageEngine {
         self.trace
             .dedup_unique_chunks
             .fetch_add(hashes.len() as u64, Ordering::Relaxed);
-        for (chunk, h) in chunks.into_iter().zip(hashes.into_iter()) {
+        for (chunk, h) in chunks.into_iter().zip(hashes) {
             self.index_insert(chunk, h);
         }
         Ok(())
@@ -6341,7 +6341,7 @@ fn zip_deflate_chunks_from_extra(extra: &[u8]) -> EResult<Option<ZipChunkTable>>
             if tag == ZIP_CHUNK_TABLE_TAG_LEGACY {
                 spliced = false;
             }
-            if len < 8 || (len - 8) % 8 != 0 {
+            if len < 8 || !(len - 8).is_multiple_of(8) {
                 return Err(EngineError::InvalidInput(
                     "invalid VRAMDISK ZIP chunk table".into(),
                 ));
@@ -7423,7 +7423,7 @@ mod tests {
         /// Append the low `bits` bits of `value`, least significant first.
         fn put(&mut self, value: u32, bits: u32) {
             for i in 0..bits {
-                if self.bit % 8 == 0 {
+                if self.bit.is_multiple_of(8) {
                     self.out.push(0);
                 }
                 let idx = (self.bit / 8) as usize;
@@ -7441,7 +7441,7 @@ mod tests {
         }
 
         fn align(&mut self) {
-            while self.bit % 8 != 0 {
+            while !self.bit.is_multiple_of(8) {
                 self.put(0, 1);
             }
         }

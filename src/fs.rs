@@ -963,12 +963,12 @@ fn execute_search_job(
 /// that cannot be spelled in a JSON string.
 fn decode_hex_pattern(text: &str) -> Option<Vec<u8>> {
     let text = text.trim();
-    if text.is_empty() || text.len() % 2 != 0 {
+    if text.is_empty() || !text.len().is_multiple_of(2) {
         return None;
     }
     let bytes = text.as_bytes();
     let mut out = Vec::with_capacity(text.len() / 2);
-    for pair in bytes.chunks_exact(2) {
+    for pair in bytes.as_chunks::<2>().0 {
         let hi = (pair[0] as char).to_digit(16)?;
         let lo = (pair[1] as char).to_digit(16)?;
         out.push((hi * 16 + lo) as u8);
@@ -1169,7 +1169,7 @@ fn execute_hash_job(
                 .map_err(|e| map_job_engine_error("GPU hash failed", e))?
         };
         let mut done = 0u64;
-        for ((idx, _, size), digest) in batch.into_iter().zip(batch_digests.into_iter()) {
+        for ((idx, _, size), digest) in batch.into_iter().zip(batch_digests) {
             done = done.saturating_add(size);
             digests[idx] = digest;
         }

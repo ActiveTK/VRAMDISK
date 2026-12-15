@@ -1530,7 +1530,7 @@ mod tests {
         let block: Vec<u8> = (0..(4 * 1024 * 1024))
             .map(|i: usize| {
                 s = s.wrapping_mul(1664525).wrapping_add(1013904223);
-                if i % 7 == 0 {
+                if i.is_multiple_of(7) {
                     (s >> 24) as u8
                 } else {
                     (i % 253) as u8

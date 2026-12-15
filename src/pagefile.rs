@@ -248,7 +248,7 @@ pub fn is_swapadd_file(path: &Path) -> bool {
 
 fn format_size(bytes: u64) -> String {
     const MIB: u64 = 1024 * 1024;
-    if bytes % MIB == 0 {
+    if bytes.is_multiple_of(MIB) {
         format!("{}M", bytes / MIB)
     } else {
         bytes.to_string()
