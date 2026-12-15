@@ -38,7 +38,7 @@ serde_json = "1"
 anyhow = "1"
 vramdisk = { path = ".." }
 # UI language preference: persisted under HKCU\Software\VRAMDISK, defaulting to
-# English on first launch.
+# the Windows display language reported by sys-locale.
 winreg = "0.55"
 sys-locale = "0.3"
 # "Save the disk to a ZIP before unmounting" (see commands::export_zip). Only

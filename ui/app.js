@@ -334,7 +334,7 @@ const I18N = {
   },
 };
 
-let LANG = "en";
+let LANG = "ja";
 
 // Missing keys degrade to the key name, never to undefined/"": an untranslated
 // or typo'd key must still show *something* rather than silently blanking a
@@ -1366,7 +1366,7 @@ async function boot() {
   try {
     LANG = await invoke("get_ui_language");
   } catch (e) {
-    LANG = "en";
+    LANG = String(navigator.language || "").toLowerCase().startsWith("ja") ? "ja" : "en";
   }
   applyLanguage();
   el("lang-select").addEventListener("change", () => switchLanguage(el("lang-select").value));
