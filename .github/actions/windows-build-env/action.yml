@@ -1,0 +1,37 @@
+name: Windows build environment
+description: MSVC, libclang and the WinSpd Developer SDK for building vramdisk.exe with the winspd feature
+
+runs:
+  using: composite
+  steps:
+    - uses: ilammy/msvc-dev-cmd@v1
+
+    - name: Locate libclang
+      shell: pwsh
+      run: |
+        $cand = "$env:ProgramFiles\LLVM\bin"
+        if (-not (Test-Path "$cand\libclang.dll")) { throw "libclang.dll not found at $cand" }
+        Add-Content -Path $env:GITHUB_ENV -Value "LIBCLANG_PATH=$cand"
+
+    - name: Cache WinSpd installer
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.temp }}\winspd-msi
+        key: winspd-1.0.20357
+
+    - name: Extract WinSpd Developer SDK
+      shell: pwsh
+      run: |
+        $dir = Join-Path $env:RUNNER_TEMP 'winspd-msi'
+        $msi = Join-Path $dir 'winspd-1.0.20357.msi'
+        if (-not (Test-Path $msi)) {
+          New-Item -ItemType Directory -Force -Path $dir | Out-Null
+          Invoke-WebRequest 'https://github.com/winfsp/winspd/releases/download/v1.0B1/winspd-1.0.20357.msi' -OutFile $msi
+        }
+        $target = Join-Path $env:RUNNER_TEMP 'winspd-sdk'
+        New-Item -ItemType Directory -Force -Path $target | Out-Null
+        $process = Start-Process msiexec.exe -ArgumentList @('/a', $msi, '/qn', "TARGETDIR=$target") -Wait -PassThru
+        if ($process.ExitCode -ne 0) { throw "WinSpd SDK extraction failed with exit code $($process.ExitCode)" }
+        $header = Get-ChildItem -LiteralPath $target -Filter 'winspd.h' -Recurse | Select-Object -First 1
+        if (-not $header) { throw 'winspd.h was not found in the extracted MSI' }
+        Add-Content -Path $env:GITHUB_ENV -Value "WINSPD_SDK_DIR=$($header.Directory.Parent.Parent.FullName)"

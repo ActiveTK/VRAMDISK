@@ -2,8 +2,7 @@ name: Release
 
 on:
   push:
-    tags:
-      - "v*"
+    tags: ["v*"]
 
 permissions:
   contents: write
@@ -16,20 +15,15 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
 
-      - uses: ilammy/msvc-dev-cmd@v1
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
 
-      - name: Locate libclang
-        shell: pwsh
-        run: |
-          $clangPath = "$env:ProgramFiles\LLVM\bin"
-          if (-not (Test-Path "$clangPath\libclang.dll")) {
-            throw "libclang.dll not found at $clangPath"
-          }
-          Add-Content -Path $env:GITHUB_ENV -Value "LIBCLANG_PATH=$clangPath"
+      - uses: ./.github/actions/windows-build-env
 
       - name: Build release executable
         working-directory: src-tauri
-        run: cargo build --locked --release
+        run: cargo build --locked --release --features winspd
 
       - name: Package executable
         shell: pwsh
@@ -40,5 +34,5 @@ jobs:
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          generate_release_notes: true
+          draft: true
           files: dist/vramdisk.zip
