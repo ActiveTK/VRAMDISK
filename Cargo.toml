@@ -1,6 +1,6 @@
 [package]
 name = "vramdisk"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
 description = "VRAMDISK: GPU as a Storage - use GPU VRAM as a compressed, deduplicated RAM disk on Windows"
 license = "MIT"
